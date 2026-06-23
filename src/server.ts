@@ -29,6 +29,24 @@ app.post("/veiculos", async (req, res) => {
   try {
     const { placa, modelo, ano, cor, preco, linkImagem } = req.body;
 
+    if (!placa || !modelo || !ano || !cor || !preco) {
+      return res.status(400).json({
+        mensagem: "Preencha todos os campos obrigatórios",
+      });
+    }
+
+    const placaExistente = await Veiculo.findOne({
+      where: {
+        placa,
+      },
+    });
+
+    if (placaExistente) {
+      return res.status(409).json({
+        mensagem: "Já existe um veículo cadastrado com esta placa",
+      });
+    }
+
     const veiculo = await Veiculo.create({
       placa,
       modelo,
@@ -37,12 +55,6 @@ app.post("/veiculos", async (req, res) => {
       preco,
       linkImagem,
     });
-
-    if (!placa || !modelo || !ano || !cor || !preco) {
-      return res.status(400).json({
-        mensagem: "Preencha todos os campos obrigatórios",
-      });
-    }
 
     res.status(201).json({
       mensagem: "Veículo inserido com sucesso",
